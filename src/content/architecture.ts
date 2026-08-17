@@ -1,0 +1,71 @@
+import type { ArchNode } from '../types'
+
+export const architecture: ArchNode = {
+  id: 'app',
+  label: 'App',
+  layer: 'Root',
+  responsibility: 'Compose providers, routing, and the global shell (header, command palette, error boundary).',
+  why: 'A single composition root keeps cross-cutting concerns in one predictable place.',
+  tradeoffs: 'The root can accumulate providers; kept flat and readable rather than nesting deeply.',
+  alternatives: 'Per-route providers — rejected because preferences and toasts are genuinely global.',
+  testing: 'Smoke-rendered in tests to assert the shell mounts without crashing.',
+  children: [
+    {
+      id: 'feature',
+      label: 'Feature Layer',
+      layer: 'Features',
+      responsibility: 'Self-contained product areas: each owns its screens, local state and sub-components.',
+      why: 'Features are the unit of change and deletion. Coupling lives inside a feature, not across the app.',
+      tradeoffs: 'Occasional duplication before a pattern is worth extracting to the shared layer.',
+      alternatives: 'Layer-first grouping — rejected; it scatters one feature across many folders.',
+      testing: 'Component + interaction tests per feature; critical flows covered end to end.',
+      children: [
+        { id: 'career', label: 'Career', layer: 'Feature', responsibility: 'Experience timeline with expandable detail.', why: 'Reads real employment as structured data, not prose.', tradeoffs: 'Content-as-data adds a type to maintain.', alternatives: 'Hardcoded JSX — harder to keep consistent.', testing: 'Renders each role; expansion toggles verified.' },
+        { id: 'caseStudies', label: 'Case Studies', layer: 'Feature', responsibility: 'Problem→Improvement narratives.', why: 'Shows reasoning, not just output.', tradeoffs: 'Long-form content to keep accurate.', alternatives: 'A "Projects" grid — shallower.', testing: 'Route resolves; all phases render.' },
+        { id: 'playground', label: 'Playground', layer: 'Feature', responsibility: 'The interactive labs (components, states, a11y, perf, errors...).', why: 'The core of the site: touch, do not just read.', tradeoffs: 'Largest surface area to maintain.', alternatives: 'Static screenshots — not credible.', testing: 'Primitives unit-tested; labs interaction-tested.' },
+      ],
+    },
+    {
+      id: 'ui',
+      label: 'UI Layer',
+      layer: 'Shared UI',
+      responsibility: 'Reusable, accessible primitives (Button, Modal, Tabs, Toast...) and feedback surfaces.',
+      why: 'One accessible implementation of each primitive, reused everywhere for consistency.',
+      tradeoffs: 'I own the accessibility edge cases a headless library would handle.',
+      alternatives: 'Radix/Headless UI — what I would use on a real team; here it would hide the skill.',
+      testing: 'Each primitive has behaviour + a11y assertions (roles, keyboard, focus).',
+      children: [
+        { id: 'components', label: 'Components', layer: 'UI', responsibility: 'Buttons, inputs, overlays.', why: 'Single source of truth for interactive elements.', tradeoffs: 'Must stay generic.', alternatives: 'Per-feature copies — drift.', testing: 'Unit + a11y tests.' },
+        { id: 'feedback', label: 'Feedback', layer: 'UI', responsibility: 'Toasts, skeletons, empty/error states.', why: 'The non-happy-path is a first-class part of every screen.', tradeoffs: 'Easy to under-invest in; deliberately not.', alternatives: 'Ad-hoc inline messages.', testing: 'State transitions asserted.' },
+      ],
+    },
+    {
+      id: 'data',
+      label: 'Data Layer',
+      layer: 'Data',
+      responsibility: 'Async orchestration, simulated fetching, and durable persistence.',
+      why: 'Isolating async logic keeps components declarative and testable.',
+      tradeoffs: 'An abstraction boundary to maintain even for a small app.',
+      alternatives: 'Fetch-in-component — untestable and repetitive.',
+      testing: 'State machine transitions unit-tested in isolation.',
+      children: [
+        { id: 'async', label: 'Async State', layer: 'Data', responsibility: 'Discriminated-union state machine (idle→loading→success/error).', why: 'Impossible states become unrepresentable.', tradeoffs: 'More types up front.', alternatives: 'Boolean flags — the classic source of UI bugs.', testing: 'Reducer transitions covered.' },
+        { id: 'persist', label: 'Persistence', layer: 'Data', responsibility: 'localStorage + IndexedDB wrappers.', why: 'Preferences and drafts survive reloads and offline.', tradeoffs: 'Two stores to keep in sync.', alternatives: 'Cookies/server — overkill for client prefs.', testing: 'Guarded read/write paths tested.' },
+      ],
+    },
+    {
+      id: 'infra',
+      label: 'Infrastructure',
+      layer: 'Infrastructure',
+      responsibility: 'Error handling, performance measurement, and the testing setup.',
+      why: 'Resilience and observability are built in, not bolted on.',
+      tradeoffs: 'Extra scaffolding for a portfolio-sized app — done deliberately to demonstrate it.',
+      alternatives: 'Skip it — but then the "production-minded" claim is unearned.',
+      testing: 'Error boundary fallbacks and utilities are unit-tested.',
+      children: [
+        { id: 'errors', label: 'Error Handling', layer: 'Infra', responsibility: 'Error boundaries + a failure simulator.', why: 'One broken component must not take down the app.', tradeoffs: 'Boundaries only catch render errors, not async — handled separately.', alternatives: 'No boundary — a single throw blanks the page.', testing: 'Boundary catch + reset verified.' },
+        { id: 'perf', label: 'Performance', layer: 'Infra', responsibility: 'Live Web Vitals via PerformanceObserver.', why: 'Measure the real thing; never quote fake numbers.', tradeoffs: 'Some metrics are browser-dependent.', alternatives: 'Static Lighthouse screenshots — stale and unverifiable.', testing: 'Rating thresholds unit-tested.' },
+      ],
+    },
+  ],
+}
